@@ -1,0 +1,445 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  OPERATOR
+  WORKER
+}
+
+enum ClientType {
+  PERSON
+  COMPANY
+}
+
+enum WorkerStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+}
+
+enum ServiceOrderStatus {
+  LEAD
+  ORCAMENTO_EM_ANALISE
+  ORCAMENTO_ENVIADO
+  AGUARDANDO_APROVACAO_CLIENTE
+  APROVADO
+  AGUARDANDO_AGENDAMENTO
+  AGENDADO
+  AGUARDANDO_DIARISTA
+  PUBLICADO_PARA_DIARISTAS
+  DIARISTA_CONFIRMADA
+  EM_ANDAMENTO
+  FINALIZADO
+  CANCELADO
+  RECUSADO
+}
+
+enum OrderApplicationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+enum OrderPhotoType {
+  LEAD
+  ANTES
+  DURANTE
+  DEPOIS
+  COMPROVANTE
+  BEFORE
+  AFTER
+}
+
+enum OrderOrigin {
+  INTERNO
+  PORTAL_CLIENTE
+  WHATSAPP
+}
+
+enum PaymentStatusNew {
+  PENDENTE
+  PARCIAL
+  PAGO
+  CANCELADO
+}
+
+enum PayoutStatus {
+  PENDENTE
+  PAGO
+  NAO_APLICAVEL
+}
+
+enum DistributionMode {
+  TODAS
+  GRUPO
+  DIARISTA_ESPECIFICA
+  PROXIMIDADE
+}
+
+enum PaymentType {
+  CUSTOMER_CHARGE
+  WORKER_PAYOUT
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  CANCELED
+}
+
+enum WhatsappDirection {
+  OUTBOUND
+  INBOUND
+}
+
+enum WhatsappMessageStatus {
+  QUEUED
+  SENT
+  FAILED
+  MOCKED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         UserRole
+  active       Boolean   @default(true)
+  workerId     String?   @unique @map("worker_id")
+  worker       Worker?   @relation(fields: [workerId], references: [id])
+  auditLogs    AuditLog[]
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Client {
+  id        String         @id @default(cuid())
+  name      String
+  phone     String
+  email     String?
+  document  String?
+  type      ClientType     @default(PERSON)
+  notes     String?
+  addresses Address[]
+  orders    ServiceOrder[]
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  @@map("clients")
+}
+
+model Address {
+  id         String         @id @default(cuid())
+  clientId   String         @map("client_id")
+  client     Client         @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  street     String
+  number     String
+  district   String
+  city       String
+  state      String
+  zipCode    String?        @map("zip_code")
+  complement String?
+  orders     ServiceOrder[]
+  createdAt  DateTime       @default(now()) @map("created_at")
+  updatedAt  DateTime       @updatedAt @map("updated_at")
+
+  @@map("addresses")
+}
+
+model Worker {
+  id            String                @id @default(cuid())
+  name          String
+  phone         String
+  email         String?               @unique
+  document      String?
+  city          String
+  status        WorkerStatus          @default(ACTIVE)
+  rating        Decimal               @default(5.0) @db.Decimal(3, 2)
+  notes         String?
+  user          User?
+  regions       WorkerRegion[]
+  availability  WorkerAvailability[]
+  assignedOrders ServiceOrder[]
+  applications  OrderApplication[]
+  photos        OrderPhoto[]
+  groupMembers  WorkerGroupMember[]
+  distributions OrderDistribution[]
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+
+  @@map("workers")
+}
+
+model WorkerGroup {
+  id            String                @id @default(cuid())
+  name          String
+  description   String?
+  members       WorkerGroupMember[]
+  distributions OrderDistribution[]
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+
+  @@map("worker_groups")
+}
+
+model WorkerGroupMember {
+  id        String      @id @default(cuid())
+  groupId   String      @map("group_id")
+  group     WorkerGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  workerId  String      @map("worker_id")
+  worker    Worker      @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  @@unique([groupId, workerId])
+  @@map("worker_group_members")
+}
+
+model WorkerRegion {
+  id        String   @id @default(cuid())
+  workerId  String   @map("worker_id")
+  worker    Worker   @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  city      String
+  district  String?
+  radiusKm  Int?     @map("radius_km")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("worker_regions")
+}
+
+model WorkerAvailability {
+  id        String   @id @default(cuid())
+  workerId  String   @map("worker_id")
+  worker    Worker   @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  weekday   Int
+  startTime String   @map("start_time")
+  endTime   String   @map("end_time")
+  active    Boolean  @default(true)
+
+  @@map("worker_availability")
+}
+
+model ServiceType {
+  id          String         @id @default(cuid())
+  name        String
+  basePrice   Decimal        @map("base_price") @db.Decimal(10, 2)
+  description String?
+  active      Boolean        @default(true)
+  orders      ServiceOrder[]
+  scheduleConfigs ScheduleConfig[]
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  @@map("service_types")
+}
+
+model ServiceOrder {
+  id             String              @id @default(cuid())
+  clientId       String              @map("client_id")
+  client         Client              @relation(fields: [clientId], references: [id])
+  addressId      String              @map("address_id")
+  address        Address             @relation(fields: [addressId], references: [id])
+  serviceTypeId  String              @map("service_type_id")
+  serviceType    ServiceType         @relation(fields: [serviceTypeId], references: [id])
+  workerId       String?             @map("worker_id")
+  worker         Worker?             @relation(fields: [workerId], references: [id])
+  status         ServiceOrderStatus  @default(LEAD)
+  requestedDate  DateTime?           @map("requested_date")
+  requestedTime  String?             @map("requested_time")
+  scheduledAt    DateTime            @default(now()) @map("scheduled_at")
+  customerPrice  Decimal             @default(0) @map("customer_price") @db.Decimal(10, 2)
+  estimatedPrice Decimal?            @map("estimated_price") @db.Decimal(10, 2)
+  approvedPrice  Decimal?            @map("approved_price") @db.Decimal(10, 2)
+  depositAmount  Decimal?            @map("deposit_amount") @db.Decimal(10, 2)
+  workerPrice    Decimal             @default(0) @map("worker_price") @db.Decimal(10, 2)
+  remainingAmount Decimal?           @map("remaining_amount") @db.Decimal(10, 2)
+  repassePago    Boolean             @default(false) @map("repasse_pago")
+  repassePagoEm  DateTime?           @map("repasse_pago_em")
+  paymentStatus  PaymentStatusNew    @default(PENDENTE) @map("payment_status")
+  payoutStatus   PayoutStatus        @default(PENDENTE) @map("payout_status")
+  origin         OrderOrigin         @default(INTERNO)
+  notes          String?
+  internalNotes  String?             @map("internal_notes")
+  clientNotes    String?             @map("client_notes")
+  cancelReason   String?             @map("cancel_reason")
+  scheduleToken  String?             @unique @map("schedule_token")
+  scheduleTokenExpiresAt DateTime?    @map("schedule_token_expires_at")
+  scheduleSlotId String?              @map("schedule_slot_id")
+  scheduleSlot   ScheduleSlot?        @relation(fields: [scheduleSlotId], references: [id])
+  scheduledStart String?              @map("scheduled_start")
+  scheduledEnd   String?              @map("scheduled_end")
+  metragem       String?
+  quoteValidityDate DateTime?         @map("quote_validity_date")
+  estimatedDurationHours Decimal?     @map("estimated_duration_hours") @db.Decimal(5, 2)
+  estimatedWorkers Int?               @map("estimated_workers")
+  squareMeters    Decimal?            @map("square_meters") @db.Decimal(10, 2)
+  scopeDescription String?            @map("scope_description")
+  publishedAt    DateTime?           @map("published_at")
+  acceptedAt     DateTime?           @map("accepted_at")
+  checkInAt      DateTime?           @map("check_in_at")
+  checkOutAt     DateTime?           @map("check_out_at")
+  finishedAt     DateTime?           @map("finished_at")
+  applications   OrderApplication[]
+  photos         OrderPhoto[]
+  distributions  OrderDistribution[]
+  payments       Payment[]
+  auditLogs      AuditLog[]
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  @@index([status, scheduledAt])
+  @@map("service_orders")
+}
+
+model OrderDistribution {
+  id             String           @id @default(cuid())
+  serviceOrderId String           @map("service_order_id")
+  serviceOrder   ServiceOrder     @relation(fields: [serviceOrderId], references: [id], onDelete: Cascade)
+  mode           DistributionMode
+  workerGroupId  String?          @map("worker_group_id")
+  workerGroup    WorkerGroup?     @relation(fields: [workerGroupId], references: [id])
+  workerId       String?          @map("worker_id")
+  worker         Worker?          @relation(fields: [workerId], references: [id])
+  metadata       Json?
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  @@index([serviceOrderId, mode])
+  @@map("order_distributions")
+}
+
+model OrderApplication {
+  id             String                 @id @default(cuid())
+  serviceOrderId String                 @map("service_order_id")
+  serviceOrder   ServiceOrder           @relation(fields: [serviceOrderId], references: [id], onDelete: Cascade)
+  workerId       String                 @map("worker_id")
+  worker         Worker                 @relation(fields: [workerId], references: [id])
+  status         OrderApplicationStatus @default(PENDING)
+  respondedAt    DateTime?              @map("responded_at")
+  createdAt      DateTime               @default(now()) @map("created_at")
+
+  @@unique([serviceOrderId, workerId])
+  @@map("order_applications")
+}
+
+model OrderPhoto {
+  id             String         @id @default(cuid())
+  serviceOrderId String         @map("service_order_id")
+  serviceOrder   ServiceOrder   @relation(fields: [serviceOrderId], references: [id], onDelete: Cascade)
+  workerId       String?        @map("worker_id")
+  worker         Worker?        @relation(fields: [workerId], references: [id])
+  userId         String?        @map("user_id")
+  type           OrderPhotoType
+  fileUrl        String         @map("file_url")
+  originalName   String?        @map("original_name")
+  mimeType       String?        @map("mime_type")
+  size           Int?
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  @@map("order_photos")
+}
+
+model ScheduleSlot {
+  id           String   @id @default(cuid())
+  configId     String?  @map("config_id")
+  config       ScheduleConfig? @relation(fields: [configId], references: [id])
+  date         DateTime
+  periodName   String   @default("MANHA") @map("period_name")
+  startTime    String   @map("start_time")
+  endTime      String   @map("end_time")
+  capacity     Int      @default(1)
+  usedCapacity Int      @default(0) @map("used_capacity")
+  active       Boolean  @default(true)
+  serviceRegion String? @map("service_region")
+  city         String?
+  neighborhood String?
+  serviceTypeId String? @map("service_type_id")
+  orders       ServiceOrder[]
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@unique([date, periodName, startTime, endTime, city, neighborhood, serviceTypeId])
+  @@index([date, active])
+  @@map("schedule_slots")
+}
+
+model ScheduleConfig {
+  id             String   @id @default(cuid())
+  name           String
+  active         Boolean  @default(true)
+  weekdays       Json
+  periodName     String   @map("period_name")
+  startTime      String   @map("start_time")
+  endTime        String   @map("end_time")
+  capacity       Int      @default(1)
+  city           String?
+  neighborhood   String?
+  serviceTypeId  String?  @map("service_type_id")
+  serviceType    ServiceType? @relation(fields: [serviceTypeId], references: [id])
+  slots          ScheduleSlot[]
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("schedule_configs")
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  serviceOrderId String        @map("service_order_id")
+  serviceOrder   ServiceOrder  @relation(fields: [serviceOrderId], references: [id], onDelete: Cascade)
+  type           PaymentType
+  amount         Decimal       @db.Decimal(10, 2)
+  status         PaymentStatus @default(PENDING)
+  paidAt         DateTime?     @map("paid_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  @@map("payments")
+}
+
+model WhatsappMessage {
+  id          String                @id @default(cuid())
+  direction   WhatsappDirection
+  phone       String
+  message     String
+  provider    String?
+  providerId  String?               @map("provider_id")
+  status      WhatsappMessageStatus @default(QUEUED)
+  error       String?
+  payload     Json?
+  response    Json?
+  metadata    Json?
+  createdAt   DateTime              @default(now()) @map("created_at")
+  updatedAt   DateTime              @updatedAt @map("updated_at")
+
+  @@map("whatsapp_messages")
+}
+
+model AuditLog {
+  id             String        @id @default(cuid())
+  userId         String?       @map("user_id")
+  user           User?         @relation(fields: [userId], references: [id])
+  serviceOrderId String?       @map("service_order_id")
+  serviceOrder   ServiceOrder? @relation(fields: [serviceOrderId], references: [id])
+  entityType     String?       @map("entity_type")
+  action         String
+  entity         String
+  entityId       String        @map("entity_id")
+  beforeJson     Json?         @map("before_json")
+  afterJson      Json?         @map("after_json")
+  metadataJson   Json?         @map("metadata_json")
+  metadata       Json?
+  ip             String?
+  userAgent      String?       @map("user_agent")
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  @@map("audit_logs")
+}

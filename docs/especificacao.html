@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Especificação Técnica - Sistema de Gestão de Limpeza</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --card-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-2: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.22);
+      --code: #020617;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #020617 0%, #0f172a 45%, #111827 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 22px 80px;
+    }
+
+    .hero {
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.24), transparent 32%), var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 38px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.32);
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 18px 0 10px;
+      font-size: clamp(30px, 4vw, 54px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 27px;
+      letter-spacing: -0.02em;
+      color: var(--white);
+    }
+
+    h3 {
+      margin: 22px 0 10px;
+      font-size: 20px;
+      color: #dbeafe;
+    }
+
+    p { margin: 0 0 14px; color: var(--muted); }
+
+    .subtitle {
+      font-size: 18px;
+      max-width: 900px;
+      color: #cbd5e1;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+      margin: 18px 0;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.22);
+    }
+
+    .span-12 { grid-column: span 12; }
+    .span-8 { grid-column: span 8; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+
+    ul, ol { margin: 10px 0 0; padding-left: 22px; color: #cbd5e1; }
+    li { margin: 7px 0; }
+
+    .kpi {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 142px;
+    }
+
+    .kpi strong {
+      font-size: 34px;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .kpi span { color: #cbd5e1; font-weight: 700; }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid var(--border);
+      color: #dbeafe;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .flow {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .flow-step {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 14px;
+      background: rgba(31, 41, 55, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .num {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #00111f;
+      font-weight: 900;
+    }
+
+    code, pre {
+      font-family: Consolas, Monaco, 'Courier New', monospace;
+    }
+
+    pre {
+      background: var(--code);
+      border: 1px solid var(--border);
+      color: #d1fae5;
+      padding: 18px;
+      border-radius: 16px;
+      overflow-x: auto;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 13px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: #bae6fd;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    td { color: #cbd5e1; }
+
+    .status {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, .1);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, .25);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .warning {
+      border-left: 4px solid var(--warning);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .success {
+      border-left: 4px solid var(--success);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .danger {
+      border-left: 4px solid var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .diagram {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .mermaid-text {
+      white-space: pre-wrap;
+      color: #bfdbfe;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 14px;
+    }
+
+    .footer {
+      margin-top: 32px;
+      color: #64748b;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .hero { padding: 26px; }
+      .span-8, .span-6, .span-4 { grid-column: span 12; }
+      .page { padding: 24px 14px 60px; }
+    }
+
+    @media print {
+      body { background: #fff; color: #111827; }
+      .hero, .card { box-shadow: none; background: #fff; color: #111827; border-color: #d1d5db; }
+      p, li, td { color: #374151; }
+      h1, h2, h3 { color: #111827; }
+      pre, .diagram { background: #f8fafc; color: #111827; }
+      .pill, .status { color: #111827; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="badge">Especificação de Produto + Base Técnica</div>
+      <h1>Sistema de Gestão Operacional para Empresa de Limpeza</h1>
+      <p class="subtitle">
+        Documento base para desenvolvimento de uma plataforma específica para gestão de clientes, ordens de serviço,
+        agendamento, distribuição de serviços para diaristas/terceiros, aceite via portal ou WhatsApp, histórico, execução e financeiro.
+      </p>
+      <div class="pill-list">
+        <span class="pill">Next.js + TypeScript</span>
+        <span class="pill">NestJS + TypeScript</span>
+        <span class="pill">PostgreSQL</span>
+        <span class="pill">Prisma ORM</span>
+        <span class="pill">Redis + BullMQ</span>
+        <span class="pill">WhatsApp API</span>
+        <span class="pill">Docker</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card span-4 kpi">
+        <strong>1</strong>
+        <span>Problema central</span>
+        <p>O gargalo atual é organizar a marcação dos serviços, falar com várias diaristas, repassar endereço, controlar agenda e saber quem aceitou cada serviço.</p>
+      </article>
+      <article class="card span-4 kpi">
+        <strong>3</strong>
+        <span>Tipos principais</span>
+        <p>Limpeza pós-obra, limpeza residencial e limpeza empresarial.</p>
+      </article>
+      <article class="card span-4 kpi">
+        <strong>MVP</strong>
+        <span>Primeira entrega</span>
+        <p>Cadastro, ordem de serviço, agenda, portal da diarista, aceite de serviço e envio automático via WhatsApp.</p>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12">
+        <h2>1. Contexto do Cliente</h2>
+        <p>
+          O cliente possui uma empresa de limpeza que atende inicialmente serviços de limpeza pós-obra, limpeza residencial e limpeza empresarial.
+          Ele possui uma equipe grande de diaristas/terceirizadas que executam os serviços. A operação atual depende muito de conversas manuais no WhatsApp,
+          anotações e controle humano para organizar quais diaristas farão quais serviços.
+        </p>
+        <p>
+          O objetivo do sistema é transformar esse fluxo manual em uma operação organizada, rastreável e automatizada, permitindo que a empresa cadastre uma ordem de serviço,
+          publique uma vaga de execução, notifique as diaristas e permita que elas aceitem os serviços disponíveis por um portal ou por WhatsApp.
+        </p>
+      </article>
+
+      <article class="card span-6 warning">
+        <h2>2. Dor Principal</h2>
+        <ul>
+          <li>Controle manual de serviços pelo WhatsApp.</li>
+          <li>Dificuldade para saber qual diarista está disponível.</li>
+          <li>Retrabalho para enviar endereço, horário e instruções.</li>
+          <li>Risco de duas pessoas aceitarem o mesmo serviço.</li>
+          <li>Falta de histórico por cliente, diarista e serviço.</li>
+          <li>Dificuldade de acompanhar execução e finalização.</li>
+          <li>Falta de organização financeira de valores cobrados e repasses.</li>
+        </ul>
+      </article>
+
+      <article class="card span-6 success">
+        <h2>3. Objetivo do Sistema</h2>
+        <ul>
+          <li>Centralizar clientes, diaristas e ordens de serviço.</li>
+          <li>Gerenciar agenda operacional.</li>
+          <li>Publicar serviços disponíveis para diaristas elegíveis.</li>
+          <li>Permitir aceite de serviço por portal ou WhatsApp.</li>
+          <li>Automatizar mensagens para cliente e diaristas.</li>
+          <li>Registrar fotos antes/depois, status e histórico.</li>
+          <li>Gerar visão gerencial da operação.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12">
+        <h2>4. Papéis do Sistema</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Papel</th><th>Descrição</th><th>Permissões</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Admin</strong></td>
+                <td>Dono/gestor da empresa de limpeza.</td>
+                <td>Acesso total: clientes, diaristas, ordens, agenda, financeiro, automações, configurações e usuários.</td>
+              </tr>
+              <tr>
+                <td><strong>Operador</strong></td>
+                <td>Pessoa que ajuda a cadastrar e acompanhar serviços.</td>
+                <td>Criar e editar clientes, ordens, agendamentos e acompanhar execução. Sem acesso total a configurações sensíveis.</td>
+              </tr>
+              <tr>
+                <td><strong>Diarista/Terceiro</strong></td>
+                <td>Profissional que executa os serviços.</td>
+                <td>Ver serviços disponíveis, aceitar/recusar, visualizar detalhes após aceite, fazer check-in, enviar fotos e finalizar.</td>
+              </tr>
+              <tr>
+                <td><strong>Cliente</strong></td>
+                <td>Contratante do serviço.</td>
+                <td>Opcional no MVP. Pode receber confirmação, lembretes, status e avaliação por WhatsApp.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12">
+        <h2>5. Stack Recomendada</h2>
+        <pre>Frontend: Next.js + TypeScript
+Backend: NestJS + TypeScript
+Banco de dados: PostgreSQL
+ORM: Prisma
+Fila de processamento: BullMQ
+Cache/Fila: Redis
+Autenticação: JWT ou NextAuth
+WhatsApp: Evolution API, WPPConnect, Z-API ou provedor oficial compatível
+Storage de arquivos: S3, MinIO ou storage local no MVP
+Infra: Docker + Docker Compose + Nginx
+Padrão de API: REST inicialmente; GraphQL opcional no futuro
+Validação: Zod no frontend e class-validator no NestJS
+UI: TailwindCSS + shadcn/ui</pre>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12">
+        <h2>6. Módulos Funcionais</h2>
+        <div class="grid">
+          <div class="card span-6">
+            <h3>6.1 Clientes</h3>
+            <ul>
+              <li>Cadastro de cliente pessoa física ou empresa.</li>
+              <li>Nome, telefone, e-mail, documento opcional.</li>
+              <li>Endereços múltiplos.</li>
+              <li>Histórico de serviços.</li>
+              <li>Observações internas.</li>
+            </ul>
+          </div>
+          <div class="card span-6">
+            <h3>6.2 Diaristas/Terceiros</h3>
+            <ul>
+              <li>Cadastro com nome, telefone, CPF opcional e cidade.</li>
+              <li>Regiões atendidas.</li>
+              <li>Disponibilidade.</li>
+              <li>Status: ativo, inativo, bloqueado.</li>
+              <li>Avaliação e histórico de serviços executados.</li>
+            </ul>
+          </div>
+          <div class="card span-6">
+            <h3>6.3 Ordens de Serviço</h3>
+            <ul>
+              <li>Tipo de serviço: pós-obra, residencial, empresarial.</li>
+              <li>Data e horário desejados.</li>
+              <li>Endereço.</li>
+              <li>Valor cobrado do cliente.</li>
+              <li>Valor de repasse para diarista.</li>
+              <li>Status operacional.</li>
+              <li>Fotos e observações.</li>
+            </ul>
+          </div>
+          <div class="card span-6">
+            <h3>6.4 Agenda</h3>
+            <ul>
+              <li>Calendário diário, semanal e mensal.</li>
+              <li>Filtros por status, diarista, cliente e cidade.</li>
+              <li>Visualização de serviços aguardando diarista.</li>
+              <li>Visualização de serviços confirmados.</li>
+            </ul>
+          </div>
+          <div class="card span-6">
+            <h3>6.5 Portal da Diarista</h3>
+            <ul>
+              <li>Login simples por telefone/senha ou link mágico.</li>
+              <li>Lista de serviços disponíveis.</li>
+              <li>Botão aceitar serviço.</li>
+              <li>Detalhes liberados após aceite.</li>
+              <li>Check-in, check-out e envio de fotos.</li>
+            </ul>
+          </div>
+          <div class="card span-6">
+            <h3>6.6 WhatsApp</h3>
+            <ul>
+              <li>Disparo automático de serviços disponíveis.</li>
+              <li>Confirmação de aceite.</li>
+              <li>Lembretes para diarista e cliente.</li>
+              <li>Mensagens de finalização e pesquisa de satisfação.</li>
+              <li>Registro de mensagens enviadas e recebidas.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12">
+        <h2>7. Fluxo Principal da Operação</h2>
+        <div class="flow">
+          <div class="flow-step"><div class="num">1</div><div><strong>Entrada do pedido</strong><p>Cliente solicita limpeza por WhatsApp, ligação, indicação ou formulário.</p></div></div>
+          <div class="flow-step"><div class="num">2</div><div><strong>Cadastro da Ordem de Serviço</strong><p>Admin/operador cadastra cliente, endereço, tipo do serviço, data desejada, observações, fotos e valor.</p></div></div>
+          <div class="flow-step"><div class="num">3</div><div><strong>Publicação do serviço</strong><p>Caso não haja diarista definida, a OS fica como serviço disponível para diaristas elegíveis.</p></div></div>
+          <div class="flow-step"><div class="num">4</div><div><strong>Notificação das diaristas</strong><p>Sistema envia WhatsApp ou disponibiliza no portal. A diarista vê data, horário aproximado, região e valor de repasse.</p></div></div>
+          <div class="flow-step"><div class="num">5</div><div><strong>Aceite</strong><p>A primeira diarista elegível que aceitar bloqueia o serviço para as demais, evitando duplicidade.</p></div></div>
+          <div class="flow-step"><div class="num">6</div><div><strong>Confirmação</strong><p>Sistema envia detalhes completos para a diarista e confirmação para o cliente.</p></div></div>
+          <div class="flow-step"><div class="num">7</div><div><strong>Execução</strong><p>Diarista faz check-in, envia fotos antes/depois e finaliza o serviço.</p></div></div>
+          <div class="flow-step"><div class="num">8</div><div><strong>Finalização e histórico</strong><p>Admin confere a execução, registra pagamento/repasse e fecha a OS.</p></div></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12">
+        <h2>8. Status das Ordens de Serviço</h2>
+        <div class="pill-list">
+          <span class="status">LEAD</span>
+          <span class="status">ORCAMENTO_ENVIADO</span>
+          <span class="status">APROVADO</span>
+          <span class="status">AGUARDANDO_DIARISTA</span>
+          <span class="status">DIARISTA_CONFIRMADA</span>
+          <span class="status">AGENDADO</span>
+          <span class="status">EM_ANDAMENTO</span>
+          <span class="status">FINALIZADO</span>
+          <span class="status">CANCELADO</span>
+        </div>
+        <h3>Regras dos status</h3>
+        <ul>
+          <li><strong>LEAD:</strong> solicitação inicial ainda sem orçamento aprovado.</li>
+          <li><strong>ORCAMENTO_ENVIADO:</strong> orçamento enviado ao cliente.</li>
+          <li><strong>APROVADO:</strong> cliente aprovou o serviço.</li>
+          <li><strong>AGUARDANDO_DIARISTA:</strong> serviço publicado aguardando aceite.</li>
+          <li><strong>DIARISTA_CONFIRMADA:</strong> uma diarista aceitou o serviço.</li>
+          <li><strong>AGENDADO:</strong> serviço confirmado em data/horário.</li>
+          <li><strong>EM_ANDAMENTO:</strong> diarista iniciou a execução.</li>
+          <li><strong>FINALIZADO:</strong> serviço concluído e validado.</li>
+          <li><strong>CANCELADO:</strong> serviço cancelado pelo cliente, admin ou falta de diarista.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12">
+        <h2>9. Diagramas Textuais</h2>
+        <h3>9.1 Diagrama geral</h3>
+        <div class="diagram"><div class="mermaid-text">flowchart TD
+    A[Cliente solicita serviço] --> B[Cadastro da Ordem de Serviço]
+    B --> C[Classificação do serviço]
+    C --> D[Orçamento / valor definido]
+    D --> E[Agendamento solicitado]
+    E --> F[Publicar vaga para diaristas]
+    F --> G[Diarista aceita serviço]
+    G --> H[Confirmação automática via WhatsApp]
+    H --> I[Execução do serviço]
+    I --> J[Check-in / fotos antes]
+    J --> K[Check-out / fotos depois]
+    K --> L[Finalização]
+    L --> M[Pagamento / repasse]
+    M --> N[Avaliação e histórico]</div></div>
+
+        <h3>9.2 Fluxo de aceite da diarista</h3>
+        <div class="diagram"><div class="mermaid-text">flowchart TD
+    A[Admin cadastra OS] --> B{Serviço já tem diarista?}
+    B -- Sim --> C[Vincula diarista]
+    B -- Não --> D[Publica serviço disponível]
+    D --> E[Disparo WhatsApp para diaristas elegíveis]
+    E --> F[Diarista acessa portal]
+    F --> G{Aceita serviço?}
+    G -- Sim --> H[Sistema bloqueia vaga]
+    G -- Não --> I[Continua disponível]
+    H --> J[Cliente recebe confirmação]
+    J --> K[Diarista recebe endereço e instruções]
+    K --> L[Serviço em andamento]
+    L --> M[Finalizado com fotos]</div></div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12">
+        <h2>10. Estrutura Inicial do Banco de Dados</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tabela</th><th>Finalidade</th><th>Campos principais</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>users</td><td>Usuários internos do sistema.</td><td>id, name, email, password_hash, role, active, created_at</td></tr>
+              <tr><td>clients</td><td>Clientes contratantes.</td><td>id, name, phone, email, document, type, notes</td></tr>
+              <tr><td>addresses</td><td>Endereços de clientes e serviços.</td><td>id, client_id, street, number, district, city, state, zip_code, complement</td></tr>
+              <tr><td>workers</td><td>Diaristas/terceiros.</td><td>id, name, phone, document, city, status, rating, notes</td></tr>
+              <tr><td>worker_regions</td><td>Regiões atendidas.</td><td>id, worker_id, city, district, radius_km</td></tr>
+              <tr><td>worker_availability</td><td>Disponibilidade das diaristas.</td><td>id, worker_id, weekday, start_time, end_time, active</td></tr>
+              <tr><td>service_types</td><td>Tipos de limpeza.</td><td>id, name, base_price, description, active</td></tr>
+              <tr><td>service_orders</td><td>Ordem de serviço principal.</td><td>id, client_id, address_id, service_type_id, status, scheduled_at, customer_price, worker_price, notes</td></tr>
+              <tr><td>order_applications</td><td>Aceites/recusas das diaristas.</td><td>id, service_order_id, worker_id, status, responded_at</td></tr>
+              <tr><td>order_photos</td><td>Fotos antes/depois.</td><td>id, service_order_id, worker_id, type, file_url, created_at</td></tr>
+              <tr><td>payments</td><td>Controle financeiro.</td><td>id, service_order_id, type, amount, status, paid_at</td></tr>
+              <tr><td>whatsapp_messages</td><td>Histórico de mensagens.</td><td>id, direction, phone, message, provider_id, status, created_at</td></tr>
+              <tr><td>audit_logs</td><td>Auditoria de ações.</td><td>id, user_id, action, entity, entity_id, metadata, created_at</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12">
+        <h2>11. Regras de Negócio Importantes</h2>
+        <ul>
+          <li>Uma ordem de serviço só pode ter uma diarista principal confirmada por vez.</li>
+          <li>Quando uma diarista aceita o serviço, a vaga deve ser bloqueada automaticamente para as demais.</li>
+          <li>A diarista só deve ver o endereço completo após aceitar o serviço, caso o gestor queira evitar exposição desnecessária.</li>
+          <li>O sistema deve registrar todos os aceites, recusas e cancelamentos.</li>
+          <li>Serviços cancelados devem manter histórico e motivo do cancelamento.</li>
+          <li>Mensagens de WhatsApp devem ser registradas no banco para rastreabilidade.</li>
+          <li>Fotos antes/depois devem ficar vinculadas à OS.</li>
+          <li>O valor cobrado do cliente e o valor de repasse da diarista devem ser campos separados.</li>
+          <li>O admin pode vincular manualmente uma diarista mesmo sem publicação automática.</li>
+          <li>O sistema deve ter auditoria de alterações críticas.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-6">
+        <h2>12. MVP - Primeira Versão</h2>
+        <ul>
+          <li>Login admin/operador.</li>
+          <li>Cadastro de clientes.</li>
+          <li>Cadastro de diaristas.</li>
+          <li>Cadastro de tipos de serviço.</li>
+          <li>Criação de ordem de serviço.</li>
+          <li>Agenda operacional.</li>
+          <li>Publicação de serviço disponível.</li>
+          <li>Portal simples da diarista.</li>
+          <li>Aceite de serviço.</li>
+          <li>Bloqueio automático após aceite.</li>
+          <li>Envio automático via WhatsApp.</li>
+          <li>Histórico de serviços.</li>
+        </ul>
+      </article>
+
+      <article class="card span-6">
+        <h2>13. Próximas Fases</h2>
+        <ul>
+          <li>Financeiro completo.</li>
+          <li>Controle de repasses.</li>
+          <li>Dashboard de faturamento.</li>
+          <li>Avaliação da diarista.</li>
+          <li>Check-in com geolocalização.</li>
+          <li>App/PWA da diarista.</li>
+          <li>Orçamento automático por regras.</li>
+          <li>IA para pré-orçamento com base em fotos e descrição.</li>
+          <li>Integração com meios de pagamento.</li>
+          <li>Relatórios gerenciais.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12">
+        <h2>14. Telas Necessárias</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tela</th><th>Objetivo</th><th>Prioridade</th></tr></thead>
+            <tbody>
+              <tr><td>Login</td><td>Autenticação de admin, operador e diarista.</td><td>Alta</td></tr>
+              <tr><td>Dashboard</td><td>Resumo de OS abertas, aguardando diarista, agendadas e finalizadas.</td><td>Alta</td></tr>
+              <tr><td>Clientes</td><td>CRUD de clientes e endereços.</td><td>Alta</td></tr>
+              <tr><td>Diaristas</td><td>CRUD de diaristas, regiões e disponibilidade.</td><td>Alta</td></tr>
+              <tr><td>Ordens de Serviço</td><td>Criação, edição e acompanhamento de serviços.</td><td>Alta</td></tr>
+              <tr><td>Agenda</td><td>Visualização diária/semanal/mensal dos serviços.</td><td>Alta</td></tr>
+              <tr><td>Serviços Disponíveis</td><td>Lista de OS aguardando aceite.</td><td>Alta</td></tr>
+              <tr><td>Portal da Diarista</td><td>Ver e aceitar serviços, enviar fotos e finalizar.</td><td>Alta</td></tr>
+              <tr><td>WhatsApp/Automações</td><td>Configurar mensagens e visualizar logs.</td><td>Média</td></tr>
+              <tr><td>Financeiro</td><td>Controle de cobrança e repasse.</td><td>Média</td></tr>
+              <tr><td>Configurações</td><td>Parâmetros gerais do sistema.</td><td>Média</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12">
+        <h2>15. Exemplos de Mensagens WhatsApp</h2>
+        <h3>15.1 Nova vaga para diarista</h3>
+        <pre>Novo serviço disponível:
+
+Tipo: Limpeza residencial
+Data: 24/05/2026
+Horário: 08:00
+Região: Santa Mônica - Uberlândia/MG
+Valor do repasse: R$ 180,00
+
+Para aceitar, clique no link abaixo:
+{link_portal_diarista}</pre>
+
+        <h3>15.2 Confirmação para diarista</h3>
+        <pre>Serviço confirmado para você:
+
+Cliente: {nome_cliente}
+Endereço: {endereco_completo}
+Data/Horário: {data_horario}
+Tipo: {tipo_servico}
+Observações: {observacoes}
+
+Ao chegar, faça o check-in pelo portal.</pre>
+
+        <h3>15.3 Confirmação para cliente</h3>
+        <pre>Olá, {nome_cliente}.
+Seu serviço de {tipo_servico} foi confirmado para {data_horario}.
+
+Equipe responsável: {nome_diarista}
+Endereço: {endereco}
+
+Qualquer dúvida, estamos à disposição.</pre>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12 danger">
+        <h2>16. Pontos de Atenção</h2>
+        <ul>
+          <li>Integração com WhatsApp não deve travar a criação de OS. Use fila assíncrona.</li>
+          <li>Evitar dependência direta de WhatsApp não oficial sem tratamento de falhas.</li>
+          <li>Registrar logs de envio e resposta das mensagens.</li>
+          <li>Definir bem permissões para diaristas não acessarem dados de outras pessoas.</li>
+          <li>Garantir que o aceite seja transacional para evitar duas diaristas no mesmo serviço.</li>
+          <li>LGPD: tratar telefone, documento e endereço com cuidado.</li>
+          <li>O MVP deve ser simples, rápido e operacional, sem exagero de funcionalidades.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12">
+        <h2>17. Estrutura Recomendada do Projeto</h2>
+        <pre>cleaning-ops/
+  apps/
+    web/                 # Next.js + TypeScript
+    api/                 # NestJS + TypeScript
+  packages/
+    ui/                  # componentes compartilhados, opcional
+    shared/              # tipos, enums e validações compartilhadas
+  infra/
+    docker-compose.yml
+    nginx/
+  docs/
+    especificacao.html
+  README.md</pre>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="card span-12">
+        <h2>18. Critério de Sucesso do MVP</h2>
+        <p>O MVP será considerado funcional quando permitir executar o ciclo completo abaixo:</p>
+        <ol>
+          <li>Admin cadastra cliente.</li>
+          <li>Admin cadastra diarista.</li>
+          <li>Admin cria ordem de serviço aprovada.</li>
+          <li>Sistema publica a OS como disponível.</li>
+          <li>Diarista visualiza e aceita.</li>
+          <li>Sistema bloqueia o serviço para outras diaristas.</li>
+          <li>Sistema envia confirmação via WhatsApp.</li>
+          <li>Diarista executa check-in, envia fotos e finaliza.</li>
+          <li>Admin visualiza histórico e status finalizado.</li>
+        </ol>
+      </article>
+    </section>
+
+    <div class="footer">
+      Documento preparado para orientar desenvolvimento com Codex/IA. Versão base: 1.0.
+    </div>
+  </main>
+</body>
+</html>
